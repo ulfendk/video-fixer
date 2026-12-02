@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111318" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Turn long videos into time-lapses, entirely on your device." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <title>Time-lapse</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Time-lapse</h1>
+        <p class="sub">Long video in, short time-lapse out. Nothing leaves your phone.</p>
+      </header>
+
+      <div id="unsupported" class="card error" hidden></div>
+
+      <section class="card" id="pick">
+        <label class="btn primary block" for="file">Choose video</label>
+        <input id="file" type="file" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm" hidden />
+        <div id="info" hidden>
+          <canvas id="thumb"></canvas>
+          <dl id="meta"></dl>
+        </div>
+        <p id="probe-status" class="muted"></p>
+      </section>
+
+      <section class="card" id="settings" hidden>
+        <h2>Settings</h2>
+        <label class="field">
+          <span>Output length</span>
+          <input id="target" type="text" inputmode="numeric" value="0:30" placeholder="m:ss or seconds" />
+        </label>
+        <p id="speed" class="speed"></p>
+
+        <details>
+          <summary>Trim source</summary>
+          <label class="field"><span>Start (m:ss)</span><input id="trim-start" type="text" inputmode="numeric" value="0:00" /></label>
+          <label class="field"><span>End (m:ss)</span><input id="trim-end" type="text" inputmode="numeric" /></label>
+        </details>
+
+        <label class="field">
+          <span>Frame rate</span>
+          <select id="fps">
+            <option value="24">24 fps</option>
+            <option value="30" selected>30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Resolution</span>
+          <select id="size">
+            <option value="0">Original</option>
+            <option value="3840">4K (2160p)</option>
+            <option value="1920" selected>1080p</option>
+            <option value="1280">720p</option>
+            <option value="854">480p</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Quality</span>
+          <select id="quality">
+            <option value="0.05">Low (small file)</option>
+            <option value="0.1" selected>Good</option>
+            <option value="0.2">High</option>
+          </select>
+        </label>
+        <label class="check">
+          <input id="keyframes" type="checkbox" />
+          <span>Keyframes only <small id="kf-hint" class="muted"></small></span>
+        </label>
+        <p id="estimate" class="muted"></p>
+
+        <button id="go" class="btn primary block">Create time-lapse</button>
+      </section>
+
+      <section class="card" id="progress" hidden>
+        <h2>Processing…</h2>
+        <div id="preview-wrap"></div>
+        <progress id="bar" max="1" value="0"></progress>
+        <p id="pstatus" class="muted"></p>
+        <p class="muted small">Keep this screen open until it finishes.</p>
+        <button id="cancel" class="btn block">Cancel</button>
+      </section>
+
+      <section class="card" id="result" hidden>
+        <h2>Done</h2>
+        <video id="out" controls playsinline loop muted></video>
+        <p id="rstatus" class="muted"></p>
+        <button id="save" class="btn primary block">Save / Share</button>
+        <button id="dl" class="btn block">Download</button>
+        <button id="again" class="btn block">Start over</button>
+      </section>
+
+      <footer class="muted small">Works offline · Add to Home Screen to install</footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
