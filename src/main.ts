@@ -2,8 +2,10 @@ import './style.css';
 import { registerSW } from 'virtual:pwa-register';
 import { fitSize, makeTimelapse, probe, thumbnail, type ProbeResult } from './timelapse';
 import { download, saveVideo } from './save';
+import { initInstall } from './install';
 
 registerSW({ immediate: true });
+initInstall();
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fileInput = $<HTMLInputElement>('file');
