@@ -32,7 +32,7 @@ export function initInstall() {
   dlg.addEventListener('click', (e) => e.target === dlg && dlg.close()); // backdrop tap
 
   if (standalone) {
-    link.parentElement!.textContent = 'Works offline'; // already installed: drop the install link
+    document.getElementById('install-sep')!.hidden = true; // already installed: drop the install link
     return;
   }
   btn.hidden = false;

@@ -21,18 +21,18 @@
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-            <span>Install</span>
+            <span data-i18n="install">Install</span>
           </button>
         </div>
-        <p class="sub">Long video in, short time-lapse out. Nothing leaves your phone.</p>
+        <p class="sub" data-i18n="tagline">Long video in, short time-lapse out. Nothing leaves your phone.</p>
       </header>
 
       <dialog id="install-dlg" aria-labelledby="install-title">
         <form method="dialog" class="dlg-head">
-          <h2 id="install-title">Install the app</h2>
-          <button class="close" aria-label="Close">✕</button>
+          <h2 id="install-title" data-i18n="install.title">Install the app</h2>
+          <button class="close" aria-label="Close" data-i18n-aria="install.close">✕</button>
         </form>
-        <p class="muted">Install it on your home screen so it opens full screen and works offline.</p>
+        <p class="muted" data-i18n="install.intro"></p>
 
         <div class="seg" role="tablist">
           <button type="button" role="tab" data-os="ios">iPhone / iPad</button>
@@ -40,33 +40,28 @@
         </div>
 
         <ol class="steps" data-os="ios">
-          <li>Open this page in <b>Safari</b>. Other browsers on iOS may not offer this option.</li>
-          <li>Tap the <b>Share</b> button
-            <svg class="inline-ic" viewBox="0 0 24 24" aria-label="Share icon"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            in the toolbar. On iOS 26 it may be behind the <b>⋯</b> button.</li>
-          <li>Scroll down and tap <b>Add to Home Screen</b>
-            <svg class="inline-ic" viewBox="0 0 24 24" aria-label="Add icon"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>.</li>
-          <li>Make sure <b>Open as Web App</b> is on, then tap <b>Add</b>.</li>
-          <li>Open <b>Time-lapse</b> from your home screen.</li>
+          <li data-i18n="ios.1"></li>
+          <li data-i18n="ios.2"></li>
+          <li data-i18n="ios.3"></li>
+          <li data-i18n="ios.4"></li>
+          <li data-i18n="ios.5"></li>
         </ol>
 
         <div class="steps" data-os="android">
-          <button id="install-now" class="btn primary block" type="button" hidden>Install now</button>
+          <button id="install-now" class="btn primary block" type="button" data-i18n="install.now" hidden></button>
           <ol>
-            <li>Open this page in <b>Chrome</b>.</li>
-            <li>Tap the menu button
-              <svg class="inline-ic" viewBox="0 0 24 24" aria-label="Menu icon"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg>
-              in the top-right corner.</li>
-            <li>Tap <b>Add to home screen</b>, then <b>Install</b>. Some phones label it <b>Install app</b>.</li>
-            <li>Open <b>Time-lapse</b> from your home screen or app drawer.</li>
+            <li data-i18n="android.1"></li>
+            <li data-i18n="android.2"></li>
+            <li data-i18n="android.3"></li>
+            <li data-i18n="android.4"></li>
           </ol>
         </div>
       </dialog>
 
-      <div id="unsupported" class="card error" hidden></div>
+      <div id="unsupported" class="card error" data-i18n="unsupported" hidden></div>
 
       <section class="card" id="pick">
-        <label class="btn primary block" for="file">Choose video</label>
+        <label class="btn primary block" for="file" data-i18n="choose">Choose video</label>
         <input id="file" type="file" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm" hidden />
         <div id="info" hidden>
           <canvas id="thumb"></canvas>
@@ -76,21 +71,21 @@
       </section>
 
       <section class="card" id="settings" hidden>
-        <h2>Settings</h2>
+        <h2 data-i18n="settings">Settings</h2>
         <label class="field">
-          <span>Output length</span>
-          <input id="target" type="text" inputmode="numeric" value="0:30" placeholder="m:ss or seconds" />
+          <span data-i18n="f.length">Output length</span>
+          <input id="target" type="text" inputmode="numeric" value="0:30" data-i18n-ph="f.length.ph" />
         </label>
         <p id="speed" class="speed"></p>
 
         <details>
-          <summary>Trim source</summary>
-          <label class="field"><span>Start (m:ss)</span><input id="trim-start" type="text" inputmode="numeric" value="0:00" /></label>
-          <label class="field"><span>End (m:ss)</span><input id="trim-end" type="text" inputmode="numeric" /></label>
+          <summary data-i18n="f.trim">Trim source</summary>
+          <label class="field"><span data-i18n="f.start">Start (m:ss)</span><input id="trim-start" type="text" inputmode="numeric" value="0:00" /></label>
+          <label class="field"><span data-i18n="f.end">End (m:ss)</span><input id="trim-end" type="text" inputmode="numeric" /></label>
         </details>
 
         <label class="field">
-          <span>Frame rate</span>
+          <span data-i18n="f.fps">Frame rate</span>
           <select id="fps">
             <option value="24">24 fps</option>
             <option value="30" selected>30 fps</option>
@@ -98,9 +93,9 @@
           </select>
         </label>
         <label class="field">
-          <span>Resolution</span>
+          <span data-i18n="f.res">Resolution</span>
           <select id="size">
-            <option value="0">Original</option>
+            <option value="0" data-i18n="f.res.orig">Original</option>
             <option value="3840">4K (2160p)</option>
             <option value="1920" selected>1080p</option>
             <option value="1280">720p</option>
@@ -108,41 +103,47 @@
           </select>
         </label>
         <label class="field">
-          <span>Quality</span>
+          <span data-i18n="f.quality">Quality</span>
           <select id="quality">
-            <option value="0.05">Low (small file)</option>
-            <option value="0.1" selected>Good</option>
-            <option value="0.2">High</option>
+            <option value="0.05" data-i18n="q.low">Low (small file)</option>
+            <option value="0.1" data-i18n="q.good" selected>Good</option>
+            <option value="0.2" data-i18n="q.high">High</option>
           </select>
         </label>
         <label class="check">
           <input id="keyframes" type="checkbox" />
-          <span>Keyframes only <small id="kf-hint" class="muted"></small></span>
+          <span><span data-i18n="f.keyframes">Keyframes only</span> <small id="kf-hint" class="muted"></small></span>
         </label>
         <p id="estimate" class="muted"></p>
 
-        <button id="go" class="btn primary block">Create time-lapse</button>
+        <button id="go" class="btn primary block" data-i18n="create">Create time-lapse</button>
       </section>
 
       <section class="card" id="progress" hidden>
-        <h2>Processing…</h2>
+        <h2 data-i18n="processing">Processing…</h2>
         <div id="preview-wrap"></div>
         <progress id="bar" max="1" value="0"></progress>
         <p id="pstatus" class="muted"></p>
-        <p class="muted small">Keep this screen open until it finishes.</p>
-        <button id="cancel" class="btn block">Cancel</button>
+        <p class="muted small" data-i18n="keep.open">Keep this screen open until it finishes.</p>
+        <button id="cancel" class="btn block" data-i18n="cancel">Cancel</button>
       </section>
 
       <section class="card" id="result" hidden>
-        <h2>Done</h2>
+        <h2 data-i18n="done">Done</h2>
         <video id="out" controls playsinline loop muted></video>
         <p id="rstatus" class="muted"></p>
-        <button id="save" class="btn primary block">Save / Share</button>
-        <button id="dl" class="btn block">Download</button>
-        <button id="again" class="btn block">Start over</button>
+        <button id="save" class="btn primary block" data-i18n="save">Save / Share</button>
+        <button id="dl" class="btn block" data-i18n="download">Download</button>
+        <button id="again" class="btn block" data-i18n="again">Start over</button>
       </section>
 
-      <footer class="muted small">Works offline · <a href="#" id="install-link">How to install</a></footer>
+      <footer class="muted small">
+        <span data-i18n="footer.offline">Works offline</span><span id="install-sep"> · <a href="#" id="install-link" data-i18n="footer.install">How to install</a></span>
+        <div class="lang-switch" role="group" aria-label="Language / Sprog">
+          <button type="button" data-set-lang="en">English</button>
+          <button type="button" data-set-lang="da">Dansk</button>
+        </div>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

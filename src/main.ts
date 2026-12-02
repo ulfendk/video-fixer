@@ -3,9 +3,14 @@ import { registerSW } from 'virtual:pwa-register';
 import { fitSize, makeTimelapse, probe, thumbnail, type ProbeResult } from './timelapse';
 import { download, saveVideo } from './save';
 import { initInstall } from './install';
+import { apply as applyI18n, num, onLangChange, setLang, t, type Lang } from './i18n';
 
+applyI18n();
 registerSW({ immediate: true });
 initInstall();
+document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) =>
+  b.addEventListener('click', () => setLang(b.dataset.setLang as Lang)),
+);
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fileInput = $<HTMLInputElement>('file');
@@ -44,9 +49,6 @@ let keyframesTouched = false;
 if (!('VideoEncoder' in window) || !('VideoDecoder' in window)) {
   const u = $('unsupported');
   u.hidden = false;
-  u.textContent =
-    'This browser does not support WebCodecs, which is needed to process video on-device. ' +
-    'Use Chrome on Android or Safari 17+ on iOS.';
   $('pick').hidden = true;
 }
 
@@ -68,8 +70,8 @@ function fmtTime(sec: number): string {
 function fmtBytes(b: number): string {
   const u = ['B', 'KB', 'MB', 'GB', 'TB'];
   let i = 0;
-  while (b >= 1024 && i < u.length - 1) (b /= 1024), i++;
-  return `${b.toFixed(b < 10 && i ? 1 : 0)} ${u[i]}`;
+  while (b >= 1000 && i < u.length - 1) (b /= 1024), i++;
+  return `${num(b, b < 10 && i ? 1 : 0)} ${u[i]}`;
 }
 
 function readSettings() {
@@ -91,15 +93,15 @@ function updateSummary() {
   const span = s.trimEnd - s.trimStart;
   go.disabled = !s.targetSeconds || span <= 0;
   if (!s.targetSeconds || span <= 0) {
-    speed.textContent = span <= 0 ? 'Trim end must be after start.' : 'Enter an output length.';
+    speed.textContent = span <= 0 ? t('err.trim') : t('err.length');
     estimate.textContent = '';
     return;
   }
   const factor = span / s.targetSeconds;
   speed.textContent =
     factor >= 1
-      ? `${fmtTime(span)} → ${fmtTime(s.targetSeconds)}  ·  ×${factor >= 10 ? factor.toFixed(0) : factor.toFixed(1)} speed`
-      : `${fmtTime(span)} → ${fmtTime(s.targetSeconds)}  ·  slowed down (frames will repeat)`;
+      ? `${fmtTime(span)} → ${fmtTime(s.targetSeconds)}  ·  ${t('speed.fast', { factor: num(factor, factor >= 10 ? 0 : 1) })}`
+      : `${fmtTime(span)} → ${fmtTime(s.targetSeconds)}  ·  ${t('speed.slow')}`;
 
   const frameStep = span / (s.targetSeconds * s.fps);
   const kfi = current.p.keyframeInterval;
@@ -107,18 +109,47 @@ function updateSummary() {
   if (!keyframesTouched) keyframes.checked = kfUseful;
   kfHint.textContent = kfi
     ? kfUseful
-      ? `(fastest; keyframe every ${kfi.toFixed(1)}s, you need one every ${frameStep.toFixed(1)}s)`
-      : `(keyframe every ${kfi.toFixed(1)}s, you need one every ${frameStep.toFixed(2)}s, so this would stutter)`
+      ? t('kf.good', { kf: num(kfi, 1), step: num(frameStep, 1) })
+      : t('kf.bad', { kf: num(kfi, 1), step: num(frameStep, 2) })
     : '';
 
   const bytes = (s.bitrate / 8) * s.targetSeconds;
-  estimate.textContent = `${s.width}×${s.height}, ${Math.round(s.targetSeconds * s.fps)} frames, ≈${fmtBytes(bytes)}`;
+  estimate.textContent = t('estimate', {
+    w: s.width,
+    h: s.height,
+    frames: num(Math.round(s.targetSeconds * s.fps)),
+    size: fmtBytes(bytes),
+  });
 }
 
 for (const el of [target, trimStart, trimEnd, fpsSel, sizeSel, qualitySel]) {
   el.addEventListener('input', updateSummary);
 }
 keyframes.addEventListener('change', () => (keyframesTouched = true));
+
+function renderMeta() {
+  if (!current) return;
+  const { file, p } = current;
+  meta.innerHTML = '';
+  const rows: [string, string][] = [
+    [t('m.file'), file.name],
+    [t('m.size'), fmtBytes(file.size)],
+    [t('m.duration'), fmtTime(p.duration)],
+    [t('m.video'), `${p.width}×${p.height} · ${num(p.fps, p.fps % 1 ? 2 : 0)} fps · ${p.codec.toUpperCase()}`],
+  ];
+  for (const [k, v] of rows) {
+    const dt = document.createElement('dt');
+    dt.textContent = k;
+    const dd = document.createElement('dd');
+    dd.textContent = v;
+    meta.append(dt, dd);
+  }
+}
+
+onLangChange(() => {
+  renderMeta();
+  updateSummary();
+});
 
 // ---------- pick ----------
 fileInput.addEventListener('change', async () => {
@@ -129,25 +160,12 @@ fileInput.addEventListener('change', async () => {
   settings.hidden = true;
   result.hidden = true;
   info.hidden = true;
-  probeStatus.textContent = 'Reading video…';
+  probeStatus.textContent = t('reading');
   try {
     const p = await probe(file);
     current = { file, p };
-    if (!p.canDecode) throw new Error(`This browser can't decode ${p.codec.toUpperCase()} video.`);
-    meta.innerHTML = '';
-    const rows: [string, string][] = [
-      ['File', file.name],
-      ['Size', fmtBytes(file.size)],
-      ['Duration', fmtTime(p.duration)],
-      ['Video', `${p.width}×${p.height} · ${p.fps.toFixed(p.fps % 1 ? 2 : 0)} fps · ${p.codec.toUpperCase()}`],
-    ];
-    for (const [k, v] of rows) {
-      const dt = document.createElement('dt');
-      dt.textContent = k;
-      const dd = document.createElement('dd');
-      dd.textContent = v;
-      meta.append(dt, dd);
-    }
+    if (!p.canDecode) throw new Error(t('err.decode', { codec: p.codec.toUpperCase() }));
+    renderMeta();
     trimStart.value = '0:00';
     trimEnd.value = fmtTime(p.duration);
     keyframesTouched = false;
@@ -163,7 +181,7 @@ fileInput.addEventListener('change', async () => {
     }
   } catch (e) {
     console.error(e);
-    probeStatus.textContent = `Couldn't read this video: ${(e as Error).message}`;
+    probeStatus.textContent = t('err.read', { msg: (e as Error).message });
     settings.hidden = !current;
   }
 });
@@ -193,7 +211,7 @@ go.addEventListener('click', async () => {
   result.hidden = true;
   progressSec.hidden = false;
   bar.value = 0;
-  pstatus.textContent = 'Starting…';
+  pstatus.textContent = t('starting');
   previewWrap.innerHTML = '';
   abort = new AbortController();
   await lockScreen();
@@ -208,7 +226,12 @@ go.addEventListener('click', async () => {
         bar.value = done / total;
         const el = (performance.now() - t0) / 1000;
         const eta = done ? (el / done) * (total - done) : 0;
-        pstatus.textContent = `Frame ${done} / ${total} · ${Math.round((done / total) * 100)}% · ~${fmtTime(eta)} left`;
+        pstatus.textContent = t('progress', {
+          done: num(done),
+          total: num(total),
+          pct: Math.round((done / total) * 100),
+          eta: fmtTime(eta),
+        });
       },
       abort.signal,
     );
@@ -216,7 +239,7 @@ go.addEventListener('click', async () => {
     const name = `${base}-timelapse-${Math.round(s.targetSeconds)}s.mp4`;
     output = { blob, name, url: URL.createObjectURL(blob) };
     out.src = output.url;
-    rstatus.textContent = `${name} · ${fmtBytes(blob.size)} · took ${fmtTime((performance.now() - t0) / 1000)}`;
+    rstatus.textContent = t('result', { name, size: fmtBytes(blob.size), time: fmtTime((performance.now() - t0) / 1000) });
     progressSec.hidden = true;
     result.hidden = false;
   } catch (e) {
@@ -225,7 +248,7 @@ go.addEventListener('click', async () => {
     $('pick').hidden = false;
     if ((e as Error).name !== 'AbortError') {
       console.error(e);
-      probeStatus.textContent = `Failed: ${(e as Error).message}`;
+      probeStatus.textContent = t('err.failed', { msg: (e as Error).message });
     }
   } finally {
     abort = null;
@@ -240,7 +263,7 @@ cancelBtn.addEventListener('click', () => abort?.abort());
 saveBtn.addEventListener('click', async () => {
   if (!output) return;
   const r = await saveVideo(output.blob, output.name);
-  if (r === 'downloaded') rstatus.textContent = `Downloaded ${output.name}`;
+  if (r === 'downloaded') rstatus.textContent = t('downloaded', { name: output.name });
 });
 dlBtn.addEventListener('click', () => output && download(output.blob, output.name));
 againBtn.addEventListener('click', () => {

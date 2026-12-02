@@ -110,3 +110,11 @@ dialog::backdrop { background: rgb(0 0 0 / 0.55); }
 .steps li { margin: 10px 0; }
 .steps[hidden] { display: none; }
 .inline-ic { width: 1.25em; height: 1.25em; vertical-align: -0.25em; color: var(--accent); }
+
+/* ---------- language switch ---------- */
+.lang-switch { display: inline-flex; gap: 4px; margin-top: 10px; padding: 3px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); }
+.lang-switch button {
+  min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); font: inherit; cursor: pointer;
+}
+.lang-switch button[aria-pressed='true'] { background: var(--accent); color: var(--accent-text); font-weight: 600; }

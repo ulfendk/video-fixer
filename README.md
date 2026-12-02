@@ -11,6 +11,8 @@ Turn long phone videos (many GB) into a time-lapse of a chosen length — entire
 - Save via the share sheet (iOS: *Save Video*) or download.
 - Installable and works offline. Tap **Install** in the app for iPhone and Android steps; Chrome on Android also gets a one-tap install button.
 
+- English and Danish, picked automatically from the browser language; switch in the footer.
+
 Requires Chrome on Android or Safari 17+ on iOS. Audio is dropped.
 
 ```sh

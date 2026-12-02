@@ -11,6 +11,7 @@ import {
   Output,
   canEncodeVideo,
 } from 'mediabunny';
+import { t } from './i18n';
 
 export interface ProbeResult {
   input: Input;
@@ -28,7 +29,7 @@ export interface ProbeResult {
 export async function probe(file: File): Promise<ProbeResult> {
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
-  if (!track) throw new Error('No video track found in this file.');
+  if (!track) throw new Error(t('err.notrack'));
   const [start, end, stats, canDecode] = await Promise.all([
     track.getFirstTimestamp(),
     track.computeDuration(),
@@ -105,7 +106,7 @@ export async function makeTimelapse(
 ): Promise<Blob> {
   const { width, height } = fitSize(p.width, p.height, opts.maxSize);
   if (!(await encoderSupported(width, height, opts.bitrate))) {
-    throw new Error(`This browser cannot encode H.264 at ${width}×${height}.`);
+    throw new Error(t('err.encode', { w: width, h: height }));
   }
 
   const total = Math.max(1, Math.round(opts.targetSeconds * opts.fps));
